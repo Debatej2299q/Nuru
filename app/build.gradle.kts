@@ -48,6 +48,15 @@ val rustCoreDir = rootProject.layout.projectDirectory.dir("rust-core").asFile
 val ndkDir = resolveAndroidSdkDir().resolve("ndk/$ndkVersionToUse")
 val ndkToolchainBin = ndkDir.resolve("toolchains/llvm/prebuilt/linux-x86_64/bin")
 
+val releaseKeystorePath: String? = System.getenv("ANDROID_KEYSTORE_PATH")?.takeIf { it.isNotBlank() }
+val releaseKeystorePassword: String? = System.getenv("ANDROID_KEYSTORE_PASSWORD")?.takeIf { it.isNotBlank() }
+val releaseKeyAlias: String? = System.getenv("ANDROID_KEY_ALIAS")?.takeIf { it.isNotBlank() }
+val releaseKeyPassword: String? = System.getenv("ANDROID_KEY_PASSWORD")?.takeIf { it.isNotBlank() }
+val hasReleaseSigning = releaseKeystorePath != null
+    && releaseKeystorePassword != null
+    && releaseKeyAlias != null
+    && releaseKeyPassword != null
+
 android {
     namespace = "com.nuru.app"
     compileSdk = 35
@@ -69,11 +78,25 @@ android {
         }
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(releaseKeystorePath!!)
+                storePassword = releaseKeystorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         debug {
             isMinifyEnabled = false
         }
         release {
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             isMinifyEnabled = false
             isShrinkResources = false
             proguardFiles(
