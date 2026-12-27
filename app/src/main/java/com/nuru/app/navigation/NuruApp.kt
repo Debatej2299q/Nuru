@@ -18,6 +18,9 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.nuru.app.core.AppContainer
 import com.nuru.app.discovery.DiscoveryScreen
+import com.nuru.app.discovery.MangaDetailScreen
+import com.nuru.app.discovery.ReaderScreen
+import com.nuru.app.discovery.ReaderSession
 import com.nuru.app.downloads.DownloadsScreen
 import com.nuru.app.extensions.ExtensionsScreen
 import com.nuru.app.home.HomeScreen
@@ -70,7 +73,26 @@ fun NuruApp(
                 LibraryScreen(container = container)
             }
             composable(NuruRoutes.DISCOVERY) {
-                DiscoveryScreen()
+                DiscoveryScreen(
+                    container = container,
+                    onMangaClick = { source, manga ->
+                        ReaderSession.source = source
+                        ReaderSession.manga = manga
+                        navController.navigate(NuruRoutes.MANGA_DETAIL)
+                    },
+                )
+            }
+            composable(NuruRoutes.MANGA_DETAIL) {
+                MangaDetailScreen(
+                    onBack = { navController.popBackStack() },
+                    onChapterClick = { chapter ->
+                        ReaderSession.chapter = chapter
+                        navController.navigate(NuruRoutes.READER)
+                    },
+                )
+            }
+            composable(NuruRoutes.READER) {
+                ReaderScreen(onBack = { navController.popBackStack() })
             }
             composable(NuruRoutes.DOWNLOADS) {
                 DownloadsScreen(onBack = { navController.popBackStack() })

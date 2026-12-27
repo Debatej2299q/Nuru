@@ -14,6 +14,8 @@ object NuruRoutes {
     const val DOWNLOADS = "downloads"
     const val EXTENSIONS = "extensions"
     const val SETTINGS = "settings"
+    const val MANGA_DETAIL = "manga-detail"
+    const val READER = "reader"
 }
 
 data class TopLevelDestination(
