@@ -59,6 +59,7 @@ jobs:
           echo "Releasing Nuru v$VERSION"
 
       - name: Check release signing secrets
+        id: signing
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -71,8 +72,10 @@ jobs:
           [ -z "$ANDROID_KEY_ALIAS" ] && MISSING="$MISSING ANDROID_KEY_ALIAS"
           [ -z "$ANDROID_KEY_PASSWORD" ] && MISSING="$MISSING ANDROID_KEY_PASSWORD"
           if [ -n "$MISSING" ]; then
-            echo "::error::Missing release signing secret(s):$MISSING. See docs/releasing.md for the one-time keystore setup."
-            exit 1
+            echo "::warning::Missing release signing secret(s):$MISSING. Publishing a test-signed pre-release instead. See docs/releasing.md for the official keystore setup."
+            echo "test_signing=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "test_signing=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Set up JDK 17
@@ -103,12 +106,25 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Decode release keystore
+      - name: Prepare release keystore
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          TEST_SIGNING: ${{ steps.signing.outputs.test_signing }}
         run: |
           KEYSTORE_PATH="$RUNNER_TEMP/nuru-release.jks"
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          if [ "$TEST_SIGNING" = "true" ]; then
+            keytool -genkeypair -v -keystore "$KEYSTORE_PATH" -alias nuru-test \
+              -keyalg RSA -keysize 2048 -validity 365 \
+              -storepass nuru-test-signing -keypass nuru-test-signing \
+              -dname "CN=Nuru Test, O=Nuru, C=IN" >/dev/null
+            {
+              echo "ANDROID_KEYSTORE_PASSWORD=nuru-test-signing"
+              echo "ANDROID_KEY_ALIAS=nuru-test"
+              echo "ANDROID_KEY_PASSWORD=nuru-test-signing"
+            } >> "$GITHUB_ENV"
+          else
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          fi
           chmod 600 "$KEYSTORE_PATH"
           echo "ANDROID_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
 
@@ -121,10 +137,16 @@ jobs:
 
       - name: Run Kotlin unit tests and build signed release APK
         env:
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          SECRET_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          SECRET_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          SECRET_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          TEST_SIGNING: ${{ steps.signing.outputs.test_signing }}
         run: |
+          if [ "$TEST_SIGNING" != "true" ]; then
+            export ANDROID_KEYSTORE_PASSWORD="$SECRET_KEYSTORE_PASSWORD"
+            export ANDROID_KEY_ALIAS="$SECRET_KEY_ALIAS"
+            export ANDROID_KEY_PASSWORD="$SECRET_KEY_PASSWORD"
+          fi
           chmod +x ./gradlew
           ./gradlew :app:testReleaseUnitTest :app:assembleRelease --stacktrace --no-daemon
 
@@ -157,6 +179,7 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
           APK_NAME: ${{ steps.stage.outputs.apk_name }}
           PRERELEASE: ${{ inputs.prerelease }}
+          TEST_SIGNING: ${{ steps.signing.outputs.test_signing }}
         run: |
           NOTES="Download **${APK_NAME}** below and open it on your Android phone to install Nuru v${VERSION}.
 
@@ -172,11 +195,17 @@ jobs:
             ARGS=(--title "Nuru v${VERSION}" --notes "$NOTES" --generate-notes)
             if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
               ARGS+=(--target "$GITHUB_SHA")
-              [ "$PRERELEASE" = "true" ] && ARGS+=(--prerelease)
+              if [ "$PRERELEASE" = "true" ] || [ "$TEST_SIGNING" = "true" ]; then
+                ARGS+=(--prerelease)
+              fi
+            fi
+            if [ "${{ github.event_name }}" != "workflow_dispatch" ] && [ "$TEST_SIGNING" = "true" ]; then
+              ARGS+=(--prerelease)
             fi
             gh release create "$TAG" "dist/$APK_NAME" "dist/$APK_NAME.sha256" "${ARGS[@]}"
           fi
           echo "### Nuru v${VERSION} published" >> "$GITHUB_STEP_SUMMARY"
           echo "APK: \`$APK_NAME\`" >> "$GITHUB_STEP_SUMMARY"
           echo "Release: https://github.com/${{ github.repository }}/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"
+
           
