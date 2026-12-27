@@ -32,8 +32,12 @@ Actions**:
 | `ANDROID_KEY_ALIAS` | Key alias, for example `nuru` |
 | `ANDROID_KEY_PASSWORD` | Key password chosen above |
 
-The workflow fails early with a clear message if any secret is missing, so an
-unsigned or wrongly signed APK can never be published by accident.
+If any secret is missing, the workflow publishes a **test-signed pre-release**
+instead, so forks can verify the full release flow and download
+`Nuru-v<version>.apk` from Releases. Test-signed APKs use a throwaway key
+generated during the run: they install fine, but cannot update an officially
+signed install (or vice versa), so official releases still need the secrets
+above.
 
 ## Publishing a new version
 

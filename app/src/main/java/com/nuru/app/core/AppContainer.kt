@@ -7,7 +7,10 @@ import com.nuru.app.data.preferences.DataStoreSettingsRepository
 import com.nuru.app.data.preferences.SettingsRepository
 import com.nuru.app.data.preferences.settingsDataStore
 import com.nuru.app.data.repository.RoomLibraryRepository
+import com.nuru.app.data.source.ExtensionLoader
+import com.nuru.app.data.source.MangaDexSource
 import com.nuru.app.domain.repository.LibraryRepository
+import com.nuru.app.domain.source.MangaSource
 import com.nuru.app.domain.usecase.ObserveLibraryUseCase
 import com.nuru.app.nativebridge.NativeGateway
 import com.nuru.app.nativebridge.NativeGatewayFactory
@@ -18,6 +21,7 @@ interface AppContainer {
     val libraryRepository: LibraryRepository
     val observeLibrary: ObserveLibraryUseCase
     val nativeGateway: NativeGateway
+    fun sources(): List<MangaSource>
 }
 
 class DefaultAppContainer(
@@ -45,4 +49,7 @@ class DefaultAppContainer(
     override val nativeGateway: NativeGateway by lazy {
         NativeGatewayFactory.create()
     }
+
+    override fun sources(): List<MangaSource> =
+        listOf(MangaDexSource()) + ExtensionLoader.loadSources(appContext)
 }

@@ -292,6 +292,9 @@ dependencies {
     debugImplementation(libs.compose.ui.tooling)
 
     implementation(libs.coil.compose)
+    implementation(libs.okhttp)
+    implementation(libs.jsoup)
+    implementation(libs.rxjava)
     implementation(libs.kotlinx.coroutines.android)
 
     testImplementation(libs.junit)
