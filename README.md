@@ -11,6 +11,13 @@ DataStore preferences, and native build/bridge health check are in place.
 See [`docs/architecture-plan.md`](docs/architecture-plan.md) for the full
 architecture and roadmap.
 
+## Download
+
+Official signed APKs are published on the
+[Releases page](https://github.com/Debatej2299q/Nuru/releases). Download
+`Nuru-v<version>.apk` from the latest release and open it on your Android
+phone to install. Older versions remain available on the same page.
+
 ## Project layout
 
 - `app/` — Kotlin Android application (Compose, Material 3, Navigation, Room,
@@ -18,7 +25,8 @@ architecture and roadmap.
 - `rust-core/` — Cargo workspace with `common`, `image-engine`,
   `archive-engine`, `cache-engine`, `download-engine`, `processing-engine`,
   `search-engine`, `file-engine`, and `bridge` crates.
-- `.github/workflows/` — `android-build.yml` and `rust-check.yml`.
+- `.github/workflows/` — `android-build.yml`, `rust-check.yml`, and
+  `release.yml` (publishes signed APKs to GitHub Releases).
 - `docs/` — architecture plan and decisions.
 
 ## Local build
@@ -49,17 +57,23 @@ Gradle invokes Cargo directly and passes the NDK clang linkers for each target,
 so no `cargo-ndk` installation is required. Generated libraries are placed in
 `app/build/generated/rustJniLibs/<variant>/<abi>/libnuru_core.so`.
 
-## Phone-first development and APK download
+## Releases
+
+Pushing a version tag (for example `v0.1.0`) — or running the **Release**
+workflow manually from the Actions tab — builds the signed release APK and
+publishes it as a GitHub Release named **Nuru v0.1.0** with
+`Nuru-v0.1.0.apk` attached. Each new version becomes the latest release and
+older versions stay available. See [`docs/releasing.md`](docs/releasing.md)
+for the one-time signing setup and the version-bump steps.
+
+## Phone-first development
 
 1. Edit files through GitHub mobile web/app (or desktop mode on a phone browser)
    and commit to a branch or `main`.
-2. Open the repository **Actions** tab → **Android Build** → **Run workflow**.
-3. Wait for the run to succeed, then open the run page and download the
-   `nuru-debug-apk` artifact (use "Desktop site" in a mobile browser if the
-   download button is hidden).
-4. Unzip the artifact and open `app-debug.apk` on the phone to install it.
-   Installing from a browser or files app may require enabling "Install unknown
-   apps" for that app.
+2. Open the repository **Actions** tab → **Android Build** → **Run workflow**
+   to test a build, or download the official APK from **Releases**.
+3. Installing an APK from a browser or files app may require enabling
+   "Install unknown apps" for that app.
 
 Release signing secrets stay in GitHub Secrets and are never committed. See
 [`docs/phone-first.md`](docs/phone-first.md) for a step-by-step phone guide.

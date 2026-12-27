@@ -28,15 +28,19 @@ be started manually from the Actions tab.
 
 ## 3. Downloading and installing the APK
 
-1. On the completed **Android Build** run page, scroll to **Artifacts**.
-2. Download `nuru-debug-apk`. If the button is not visible in the mobile browser,
-   enable **Desktop site** in the browser menu.
-3. Extract the downloaded zip using the phone's Files app.
-4. Open `app-debug.apk` to install. If prompted, allow the browser/Files app to
-   install unknown apps in Android Settings.
-5. The app is named **Nuru** with package id `com.nuru.app`.
+Official builds live on the repository **Releases** page:
 
-Artifacts expire after 30 days; rerun the workflow to produce a fresh APK.
+1. Open **Releases** and pick the latest version, for example **Nuru v0.1.0**
+   (older versions are listed below it).
+2. Download `Nuru-v0.1.0.apk`.
+3. Open the APK to install. If prompted, allow the browser/Files app to
+   install unknown apps in Android Settings.
+4. The app is named **Nuru** with package id `com.nuru.app`.
+
+For a development build instead, open a completed **Android Build** run,
+scroll to **Artifacts**, and download `Nuru-dev` (contains `Nuru-dev.apk`).
+Artifacts expire after 30 days; rerun the workflow to produce a fresh one.
+See [`releasing.md`](releasing.md) for how official releases are published.
 
 ## 4. Committing through the web editor
 
