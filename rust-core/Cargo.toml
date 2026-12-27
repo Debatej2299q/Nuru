@@ -1,0 +1,36 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/common",
+    "crates/image-engine",
+    "crates/archive-engine",
+    "crates/cache-engine",
+    "crates/download-engine",
+    "crates/processing-engine",
+    "crates/search-engine",
+    "crates/file-engine",
+    "crates/bridge",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+nuru-common = { path = "crates/common" }
+nuru-image-engine = { path = "crates/image-engine" }
+nuru-archive-engine = { path = "crates/archive-engine" }
+nuru-cache-engine = { path = "crates/cache-engine" }
+nuru-download-engine = { path = "crates/download-engine" }
+nuru-processing-engine = { path = "crates/processing-engine" }
+nuru-search-engine = { path = "crates/search-engine" }
+nuru-file-engine = { path = "crates/file-engine" }
+jni = "0.21.1"
+thiserror = "1.0"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+panic = "unwind"

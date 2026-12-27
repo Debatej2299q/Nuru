@@ -1,0 +1,22 @@
+[package]
+name = "nuru-bridge"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "nuru_core"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+nuru-common = { workspace = true }
+nuru-image-engine = { workspace = true }
+nuru-archive-engine = { workspace = true }
+nuru-cache-engine = { workspace = true }
+nuru-download-engine = { workspace = true }
+nuru-processing-engine = { workspace = true }
+nuru-search-engine = { workspace = true }
+nuru-file-engine = { workspace = true }
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni = { workspace = true }

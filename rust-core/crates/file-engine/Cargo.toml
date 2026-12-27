@@ -1,0 +1,11 @@
+[package]
+name = "nuru-file-engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "nuru_file_engine"
+
+[dependencies]
+nuru-common = { workspace = true }

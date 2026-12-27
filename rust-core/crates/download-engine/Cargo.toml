@@ -1,0 +1,11 @@
+[package]
+name = "nuru-download-engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "nuru_download_engine"
+
+[dependencies]
+nuru-common = { workspace = true }

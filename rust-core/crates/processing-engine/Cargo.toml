@@ -1,0 +1,11 @@
+[package]
+name = "nuru-processing-engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "nuru_processing_engine"
+
+[dependencies]
+nuru-common = { workspace = true }

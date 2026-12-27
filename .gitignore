@@ -1,0 +1,17 @@
+*.iml
+.gradle/
+/local.properties
+/.idea
+.android/
+.DS_Store
+build/
+/kotlin/
+.kotlin/
+*.jks
+*.keystore
+!debug.keystore
+local.properties
+*.log
+
+# Rust build output
+rust-core/target/
