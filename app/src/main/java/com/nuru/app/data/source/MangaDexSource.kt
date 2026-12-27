@@ -55,6 +55,7 @@ class MangaDexSource : MangaSource {
                 val attrs = item.optJSONObject("attributes") ?: continue
                 val pages = attrs.optInt("pages", 0)
                 val external = attrs.optString("externalUrl").takeIf { it.isNotBlank() && it != "null" }
+                if (attrs.optBoolean("isUnavailable", false)) continue
                 if (pages <= 0 && external == null) continue
                 val number = attrs.optString("chapter").toFloatOrNull() ?: -1f
                 val title = attrs.optString("title").takeIf { it.isNotBlank() && it != "null" }
@@ -79,7 +80,7 @@ class MangaDexSource : MangaSource {
                     name = name,
                     number = number,
                     scanlator = group,
-                    externalUrl = if (pages <= 0) external else null,
+                    externalUrl = external,
                 )
             }
             offset += data.length()
@@ -90,7 +91,15 @@ class MangaDexSource : MangaSource {
     }
 
     override suspend fun pages(chapterId: String): List<String> {
-        val root = Http.getJson("$API/at-home/server/$chapterId")
+        val root = try {
+            Http.getJson("$API/at-home/server/$chapterId")
+        } catch (e: Exception) {
+            throw IllegalStateException(
+                "This chapter is not hosted on MangaDex (it may be licensed/external). " +
+                    "Go back and tap an External chapter to open it, or try another source.",
+                e,
+            )
+        }
         val baseUrl = root.getString("baseUrl")
         val chapter = root.getJSONObject("chapter")
         val hash = chapter.getString("hash")
