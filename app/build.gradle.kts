@@ -66,6 +66,7 @@ android {
         applicationId = "com.nuru.app"
         minSdk = androidApiLevel
         targetSdk = 35
+        versionCode = 2
         versionCode = 1
         versionName = "0.1.0"
 
